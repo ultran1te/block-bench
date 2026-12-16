@@ -2,9 +2,14 @@
 set -euo pipefail
 
 # Block Bench setup script
-# Installs system dependencies and sets up the Python virtual environment.
+# Installs system dependencies, downloads block_bench.py if needed, and sets up .venv.
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_RAW="https://raw.githubusercontent.com/ultran1te/block-bench/main"
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+else
+    SCRIPT_DIR="$PWD"
+fi
 VENV_DIR="${SCRIPT_DIR}/.venv"
 INSTALL_PG=true
 
@@ -29,7 +34,7 @@ die()   { err "$*"; exit 1; }
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [options]
+Usage: block-setup.sh [options]
 
 Install system dependencies and create the Python .venv for block-bench.
 
@@ -232,6 +237,19 @@ PYTHON_BIN="$(command -v python3 || true)"
 if ! "$PYTHON_BIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then
     PY_VER="$("$PYTHON_BIN" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))')"
     die "Python 3.10+ is required (found ${PY_VER})."
+fi
+
+# Fetch block_bench.py if running standalone via curl | bash
+if [[ ! -f "${SCRIPT_DIR}/block_bench.py" ]]; then
+    info "Downloading block_bench.py to ${SCRIPT_DIR}..."
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "${REPO_RAW}/block_bench.py" -o "${SCRIPT_DIR}/block_bench.py"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "${SCRIPT_DIR}/block_bench.py" "${REPO_RAW}/block_bench.py"
+    else
+        die "Neither curl nor wget found to download block_bench.py."
+    fi
+    chmod +x "${SCRIPT_DIR}/block_bench.py"
 fi
 
 # Create & populate virtual environment

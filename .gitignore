@@ -1,0 +1,17 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Benchmark artifacts
+*.bbench
+*.bbench.tmp
+*_slow_io.csv
+.blockbench_fio.tmp
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

@@ -20,8 +20,6 @@ curl -fsSL https://raw.githubusercontent.com/ultran1te/block-bench/main/block-se
 
 ## Usage
 
-Mounted devices are tested via a temporary file on the mountpoint to protect the filesystem; unmounted devices are written to directly. Postgres mode recreates a `pgbench_test` DB and temporarily resets `ALTER SYSTEM` settings (don't point it at production).
-
 ```bash
 # Raw fio baseline on /dev/sdb (default: 20s per phase, 20ms eBPF threshold)
 sudo .venv/bin/python block_bench.py --device /dev/sdb
@@ -55,4 +53,11 @@ sudo .venv/bin/python block_bench.py --resume
 --report [BBENCH_FILE]   Re-render report from a .bbench file (no sudo required)
 ```
 
-[Apache 2.0](LICENSE)
+## Notes
+
+- **Mounted vs. unmounted devices:** If `--device` is mounted, `fio` runs against a temporary `.blockbench_fio.tmp` file on the mountpoint and deletes it when done. If `--device` is **not** mounted, `fio` writes directly to the raw block device — only target a scratch volume.
+- **Postgres mode:** Drops/recreates a `pgbench_test` database and temporarily modifies settings via `ALTER SYSTEM` (restored via `ALTER SYSTEM RESET ALL` when finished). Don't run `--type pg` or `--type all` on a production instance.
+
+## License
+
+[Apache 2.0](LICENSE) — do whatever you want with it, it's just a shitty tool anyway.

@@ -21,18 +21,22 @@ A lightweight Linux CLI for benchmarking block storage (especially network-attac
 
 ## Setup
 
+Clone the repo and run the setup script (supports Debian/Ubuntu, Fedora/RHEL/Rocky/Alma, Arch, openSUSE, and Alpine):
+
 ```bash
 git clone git@github.com:ultran1te/block-bench.git
 cd block-bench
 
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+./block-setup.sh          # installs fio, bpftrace, PostgreSQL, and .venv
+# or skip PostgreSQL if you only need raw storage benchmarks:
+./block-setup.sh --no-pg
 ```
 
-On Debian/Ubuntu, install the system tools you need:
+Or set up the Python environment manually:
 
 ```bash
-sudo apt-get install -y fio bpftrace
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
 ## Usage
